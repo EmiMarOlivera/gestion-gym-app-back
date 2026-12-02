@@ -8,7 +8,7 @@ RUN dotnet restore WebApi/WebApi.csproj
 COPY . .
 RUN dotnet publish WebApi/WebApi.csproj -c Release -o /app/publish --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-resolute-chiseled
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-resolute-chiseled-extra
 WORKDIR /app
 COPY --from=build /app/publish . 
 EXPOSE 8080 
