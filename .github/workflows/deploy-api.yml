@@ -1,0 +1,53 @@
+name: Deploy API
+
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: gestionfitnessacr
+  IMAGE_NAME: gestionfitness-api
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Elegir ambiente según la rama
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "APP_NAME=gestionfitness-api-prod" >> $GITHUB_ENV
+            echo "RESOURCE_GROUP=GestionFitness-ResourceGroup-Prod" >> $GITHUB_ENV
+          else
+            echo "APP_NAME=gestionfitness-api-dev" >> $GITHUB_ENV
+            echo "RESOURCE_GROUP=GestionFitness-ResourceGroup-Dev" >> $GITHUB_ENV
+          fi
+
+      - name: Login en Azure (OIDC)
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2.3.1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login en el ACR
+        run: az acr login --name $ACR_NAME
+
+      - name: Construir y subir la imagen
+        run: |
+          IMAGE=$ACR_NAME.azurecr.io/$IMAGE_NAME:${{ github.sha }}
+          docker build -f WebApi/WebApi/Dockerfile -t $IMAGE WebApi
+          docker push $IMAGE
+          echo "IMAGE=$IMAGE" >> $GITHUB_ENV
+
+      - name: Instalar extensión de Container Apps
+        run: az extension add -n containerapp --upgrade --allow-preview true
+
+      - name: Desplegar en Container Apps
+        run: az containerapp update --name $APP_NAME --resource-group $RESOURCE_GROUP --image $IMAGE

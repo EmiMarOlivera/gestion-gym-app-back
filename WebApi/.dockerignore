@@ -1,0 +1,22 @@
+# Compilados
+**/bin
+**/obj
+
+# Tests
+AppLogic.Tests
+
+# Editores
+**/.vs
+**/.vscode
+
+# Secretos
+**/*.env
+**/*.pfx
+
+# Extras
+.git
+**/*.md
+
+# Docker
+.dockerignore
+WebApi/Dockerfile
