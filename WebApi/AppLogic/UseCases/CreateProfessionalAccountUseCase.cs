@@ -58,8 +58,7 @@ await _repository.TrySaveChangesAsync(cancellationToken);
 
     
     if (string.IsNullOrWhiteSpace(request.Phone)) return false;
-    if (!Regex.IsMatch(request.Phone.Trim(), @"^\+?[\d\s]+$")) return false;
-
+    if (!Regex.IsMatch(request.Phone.Trim(), @"^\+?[\d\s]+$", RegexOptions.None, TimeSpan.FromMilliseconds(100))) return false;
   
     var digits = request.Phone.Count(char.IsDigit);
     if (digits < 8 || digits > 15) return false;
